@@ -8,11 +8,10 @@ Welcome to the FusionFly wiki! This documentation provides comprehensive informa
 * [Architecture](Architecture)
 * [Data Flow](Data-Flow)
 * [AI Integration](AI-Integration)
-* [Azure Services Integration](Azure-Services)
-* [Conversion Prompts](Conversion-Prompts)
+* [Azure Services Integration](Azure Services)
+* [Conversion Prompts](Conversion Prompts)
 * [Configuration Guide](Configuration)
 * [Troubleshooting](Troubleshooting)
-* [Development Roadmap](Development-Roadmap)
 
 ## Quick Start
 
