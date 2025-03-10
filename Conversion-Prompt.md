@@ -7,16 +7,42 @@ The system uses carefully crafted prompts to guide the Azure OpenAI model in con
 This prompt is used for the initial format conversion from source formats to JSONL:
 
 ```
-System: You are an expert in parsing and converting GNSS and IMU data formats.
-User: I need help converting a [FORMAT_TYPE] format file to JSONL format.
-Here's a sample of the file content:
-[FILE_SAMPLE]
+function createConversionPrompt(sample: string, format: string, inputPath: string, outputPath: string): (ChatRequestSystemMessage | ChatRequestUserMessage)[] {
+  return [
+    { 
+      role: 'system', 
+      content: `You are an expert in data format conversion.
+Your task is to convert data from the specified format to JSONL format.
+Focus on practical implementation details that can be directly used in JavaScript/TypeScript code.
+Provide only the necessary code for the conversion with appropriate error handling.`
+    } as ChatRequestSystemMessage,
+    {
+      role: 'user',
+      content: `I need you to convert a ${format.toUpperCase()} format file to JSONL format.
 
-Please analyze this data and provide a step-by-step explanation of how to convert it to JSONL format.
-The output JSONL should have consistent field names and include any timestamp, position, and sensor data present in the original.
-For GNSS data, extract latitude, longitude, altitude, timestamp, and any quality indicators.
-For IMU data, extract acceleration, angular velocity, and timestamp information.
-Format values appropriately (e.g., decimal coordinates, ISO timestamps).
+IMPORTANT: This is the only task - convert the source format to JSONL using the original data entries.
+
+Here's a sample of the file content (first few lines only):
+\`\`\`
+${sample}
+\`\`\`
+
+IMPORTANT INSTRUCTIONS:
+1. The above is only a SAMPLE. The full file that needs to be converted is located at: ${inputPath}
+2. The converted JSONL output should be written to: ${outputPath}
+3. Your solution should process the ENTIRE file at the input path, not just the sample provided
+4. Each line of the original file should be converted to a valid JSON object on a single line in the output file
+5. Preserve all original data fields in their appropriate formats
+6. DO NOT include any sample data in your response
+
+Please provide a comprehensive explanation of:
+1. The ${format.toUpperCase()} format structure based on the sample
+2. How to extract and convert the data to JSONL format
+3. Any format-specific nuances or edge cases that need special handling
+
+Your guidance will be used to implement the conversion process.`
+    } as ChatRequestUserMessage
+  ];
 ```
 
 ## Schema Standardization Prompt
