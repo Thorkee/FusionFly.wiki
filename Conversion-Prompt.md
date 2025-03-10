@@ -34,11 +34,7 @@ IMPORTANT INSTRUCTIONS:
 4. Each line of the original file should be converted to a valid JSON object on a single line in the output file
 5. Preserve all original data fields in their appropriate formats
 6. DO NOT include any sample data in your response
-
-Please provide a comprehensive explanation of:
-1. The ${format.toUpperCase()} format structure based on the sample
-2. How to extract and convert the data to JSONL format
-3. Any format-specific nuances or edge cases that need special handling
+7. Return the code only, no other text or comments
 
 Your guidance will be used to implement the conversion process.`
     } as ChatRequestUserMessage
