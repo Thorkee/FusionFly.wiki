@@ -46,72 +46,50 @@ Your guidance will be used to implement the conversion process.`
 This prompt is used for the second phase of conversion, which focuses on standardizing the schema:
 
 ```
-System: You are a specialized AI assistant for GNSS and IMU data processing and standardization.
-User: I have a partially processed [DATA_TYPE] data file in JSONL format that needs to be standardized according to our schema.
-Here's a sample of the current JSONL content:
-[JSONL_SAMPLE]
-
-Please convert this to a standardized schema with the following requirements:
-For GNSS data:
-timestamp: ISO 8601 format (required)
-latitude: decimal degrees (required)
-longitude: decimal degrees (required)
-altitude: meters above sea level (if available)
-accuracy: horizontal accuracy in meters (if available)
-satellites: number of satellites used (if available)
-fix_type: GPS fix type (if available, e.g., "3d", "2d", "no_fix")
-speed: ground speed in m/s (if available)
-heading: direction in degrees from north (if available)
-
-For IMU data:
-timestamp: ISO 8601 format (required)
-acceleration_x: acceleration in x-axis (m/s²)
-acceleration_y: acceleration in y-axis (m/s²)
-acceleration_z: acceleration in z-axis (m/s²)
-gyroscope_x: angular velocity x-axis (rad/s)
-gyroscope_y: angular velocity y-axis (rad/s)
-gyroscope_z: angular velocity z-axis (rad/s)
-magnetometer_x: magnetic field strength x-axis (if available)
-magnetometer_y: magnetic field strength y-axis (if available)
-magnetometer_z: magnetic field strength z-axis (if available)
-
-Analyze the source data structure and map fields appropriately. If fields are missing or need conversion, handle that gracefully.
-```
-
-## Implementation in Code
-
-These prompts are implemented in `aiService.ts`:
-
-```typescript
-function createConversionPrompt(sample: string, format: string): (ChatRequestSystemMessage | ChatRequestUserMessage)[] {
+function createStructuredConversionPrompt(sample: string, format: string, inputPath: string, outputPath: string): (ChatRequestSystemMessage | ChatRequestUserMessage)[] {
+  // Define the exact schemas as specified
+  const gnssSchema = `{"gnss_data":{"type":"array","items":{"type":"object","properties":{"time_unix":{"type":"number"},"position_lla":{"type":"object","properties":{"latitude_deg":{"type":"number","minimum":-90,"maximum":90},"longitude_deg":{"type":"number","minimum":-180,"maximum":180},"altitude_m":{"type":"number"}},"required":["latitude_deg","longitude_deg","altitude_m"]},"clock_error_estimate":{"type":"number"},"dop":{"type":"number"}},"required":["time_unix","position_lla"]}}}`;
+  
+  const imuSchema = `{"imu_data":{"type":"array","items":{"type":"object","properties":{"time_unix":{"type":"number"},"linear_acceleration":{"type":"object","properties":{"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"}},"required":["x","y","z"]},"angular_velocity":{"type":"object","properties":{"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"}},"required":["x","y","z"]},"orientation":{"type":"object","properties":{"w":{"type":"number"},"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"}},"required":["w","x","y","z"]}},"required":["time_unix","linear_acceleration","angular_velocity","orientation"]}}}`;
+  
+  // Select the appropriate schema based on format
+  const schemaToUse = format.toLowerCase().includes('imu') ? imuSchema : gnssSchema;
+  const dataType = format.toLowerCase().includes('imu') ? 'IMU' : 'GNSS';
+  
   return [
     { 
       role: 'system', 
-      content: 'You are an expert in parsing and converting GNSS and IMU data formats.'
+      content: `You are an expert in data format conversion and standardization.
+Your task is to convert the input data to a precisely structured JSON format that follows the provided schema.
+You must ensure that all output data conforms exactly to the schema requirements.
+Do not deviate from the specified schema structure under any circumstances.`
     } as ChatRequestSystemMessage,
     {
       role: 'user',
-      content: `I need help converting a ${format} format file to JSONL format.
-Here's a sample of the file content:
+      content: `I need you to convert a ${dataType} data file to a structured JSONL format that strictly adheres to this exact schema:
+
+${schemaToUse}
+
+Here's a sample of the input file content:
 \`\`\`
 ${sample}
 \`\`\`
-Please analyze this data and provide a step-by-step explanation of how to convert it to JSONL format.
-The output JSONL should have consistent field names and include any timestamp, position, and sensor data present in the original.
-For GNSS data, extract latitude, longitude, altitude, timestamp, and any quality indicators.
-For IMU data, extract acceleration, angular velocity, and timestamp information.
-Format values appropriately (e.g., decimal coordinates, ISO timestamps).`
+
+CRITICAL REQUIREMENTS:
+1. The full input file is located at: ${inputPath}
+2. The converted output file should be written to: ${outputPath}
+3. You MUST follow the schema EXACTLY as specified - do not add, remove, or rename any fields
+4. For GNSS data, ensure that:
+   - time_unix is a number representing the Unix timestamp in milliseconds
+   - position_lla contains latitude_deg, longitude_deg, and altitude_m fields exactly as specified
+   - Fill clock_error_estimate and dop with appropriate values from the source or reasonable defaults
+5. For IMU data, ensure that:
+   - time_unix is a number representing the Unix timestamp in milliseconds
+   - linear_acceleration, angular_velocity, and orientation objects have the exact structure specified
+6. Process the ENTIRE file at the input path
+7. Provide ONLY the conversion code needed - no additional text or comments
+
+The output must be a single JSON object that strictly follows the provided schema with no deviations.`
     } as ChatRequestUserMessage
   ];
-}
 ```
-
-## Prompt Optimization Techniques
-
-The prompts are optimized for:
-
-1. **Clarity**: Clear instructions reduce ambiguity
-2. **Specificity**: Detailed field requirements improve accuracy
-3. **Format Guidance**: Examples of expected output format
-4. **Context Limitation**: Sample size is constrained to avoid token limits
-5. **Temperature Control**: Low temperature (0.3) for consistency
