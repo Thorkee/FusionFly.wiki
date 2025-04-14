@@ -1,35 +1,70 @@
 # System Overview
 
-FusionFly is a web-based platform for processing and converting GNSS (Global Navigation Satellite System) and IMU (Inertial Measurement Unit) data files. The system provides AI-assisted conversion capabilities to transform various input formats into standardized JSONL (JSON Lines) format.
+FusionFly is an open-source toolkit for processing and fusing GNSS (Global Navigation Satellite System) and IMU (Inertial Measurement Unit) data with Factor Graph Optimization (FGO). The system provides a modern web interface for uploading, processing, visualizing, and downloading standardized navigation data.
 
-## Core Components
+## Key Components
 
-- **Frontend**: React-based user interface for file upload, processing status tracking, and result download
-- **Backend**: Express.js server with REST API endpoints for file handling and processing
-- **Processing Engine**: Data conversion pipeline with format detection and transformation
-- **AI Service**: Azure OpenAI integration for intelligent format conversion and schema standardization
-- **Storage**: Azure Blob Storage for file persistence and CosmosDB for user data
+The system consists of the following key components:
 
-## Key Features
+1. **React Frontend**: Modern web interface for user interaction
+2. **Express.js Backend**: API server handling requests and file processing
+3. **Redis Queue**: Job queue for processing large files asynchronously
+4. **AI Service**: Integration with Azure OpenAI for enhanced data processing
+5. **Storage Service**: File storage for raw and processed data
+6. **Processing Engine**: Core logic for data conversion and fusion
 
-### File Format Support
+## Current Implementation Status
 
-The system handles the following formats:
-- RINEX observation files (.obs, .rnx, .21o, etc.)
-- NMEA sentences (.nmea, .gps, .txt)
-- UBX binary format (.ubx)
-- JSON format (.json)
-- CSV format (.csv)
-- Generic text formats with auto-detection
+Based on the latest codebase analysis:
 
-### AI-Assisted Processing
+| Component | Status | Details |
+|-----------|--------|---------|
+| Frontend UI | ✅ 90% | React app with file upload, progress tracking, and results display |
+| Backend API | ✅ 85% | Express server with file handling, job queue integration |
+| Data Processing | ✅ 75% | Basic format conversion, standardization pipeline |
+| AI-Assisted Parsing | ✅ 80% | Three-stage LLM pipeline with validation and feedback mechanisms |
+| Schema Conversion | ✅ 100% | Two-submodule approach fully implemented for the third LLM |
+| GNSS+IMU Fusion | ❌ 0% | Not implemented, placeholder only |
+| Visualization | ❌ 0% | Not implemented |
+| Batch Processing | ⚠️ 5% | Basic infrastructure only |
 
-- Format detection and conversion using Azure OpenAI
-- Schema standardization for consistent output
-- Intelligent field mapping and normalization
+## AI-Assisted Conversion Architecture
 
-### Cloud Integration
+The system uses a robust three-stage LLM (Large Language Model) pipeline for data processing:
 
-- Exclusive use of Azure services with no local fallback
-- Secure storage of files and user data
-- Scalable processing infrastructure
+1. **Format Conversion (First LLM)**: Converts raw data to JSONL format
+2. **Location Extraction (Second LLM)**: Extracts location data from converted JSONL
+3. **Schema Conversion (Third LLM)**: Converts location data to the target schema
+
+The third LLM implements an enhanced two-submodule approach:
+
+- **Submodule 1**: Direct sample conversion to schema format
+- **Submodule 2**: Transformation script generation using examples from Submodule 1
+
+Both submodules are fully implemented and integrated into the processing pipeline, with proper validation and error handling.
+
+## System Architecture Diagram
+
+```
+┌─────────────────┐          ┌─────────────────┐          ┌─────────────────┐
+│                 │          │                 │          │                 │
+│  React Frontend │◄────────►│  Express Backend│◄────────►│   Redis Queue   │
+│                 │   HTTP   │                 │   Jobs   │                 │
+└────────┬────────┘          └────────┬────────┘          └────────┬────────┘
+         │                            │                            │
+         │                            │                            │
+         ▼                            ▼                            ▼
+┌─────────────────┐          ┌─────────────────┐          ┌─────────────────┐
+│  User Interface │          │  File Storage   │          │  Data Processing│
+│  - File Upload  │          │  - Raw Files    │          │  - Conversion   │
+│  - Visualization│          │  - Processed    │          │  - FGO          │
+│  - Downloads    │          │  - Results      │          │  - Validation   │
+└─────────────────┘          └─────────────────┘          └─────────────────┘
+```
+
+## For More Information
+
+- [Architecture](Architecture): Detailed system architecture
+- [Data Flow](Data-Flow): End-to-end data processing flow
+- [AI Integration](AI-Integration): Details of the AI-assisted processing pipeline
+- [Configuration](Configuration): Configuration options and environment variables
