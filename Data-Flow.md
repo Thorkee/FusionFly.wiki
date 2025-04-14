@@ -10,7 +10,7 @@
 
 ## Processing Pipeline
 
-![FusionFly Processing Pipeline](/wiki/public/assets/FYP_LLM_Pipeline_000.png)
+![FusionFly Processing Pipeline](./public/assets/FYP_LLM_Pipeline_000.png)
 
 1. Worker picks up the job from the queue
 2. File format is detected based on extension and content analysis
@@ -23,7 +23,7 @@
 
 ## Conversion Process Flow
 
-![Module 3 Flow Diagram](/wiki/public/assets/Module3_Flpw.png)
+![Module 3 Flow Diagram](./public/assets/Module3_Flpw.png)
 
 ## Format-Specific Processing
 

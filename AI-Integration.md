@@ -6,7 +6,7 @@ FusionFly uses AI-assisted processing to handle complex or non-standard data for
 
 The system uses three LLM (Large Language Model) stages for data processing:
 
-![FusionFly LLM Pipeline](/wiki/public/assets/FYP_LLM_Pipeline_000.png)
+![FusionFly LLM Pipeline](./public/assets/FYP_LLM_Pipeline_000.png)
 
 1. **Format Conversion (First LLM)**: Converts raw data to JSONL format
 2. **Location Extraction (Second LLM)**: Extracts location data from the JSONL format
