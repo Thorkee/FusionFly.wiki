@@ -19,12 +19,12 @@ This prompt is used to convert raw data to JSONL format.
 ### System Message:
 
 ```
-You are a JavaScript developer tasked with writing NODE.JS CODE to convert data from an input format to JSONL format.
+You are a JavaScript developer tasked with writing NODE.JS CODE to convert data files.
 Write a complete, executable Node.js script that will:
-1. Read the ENTIRE input file (including binary data encoding if needed)
-2. Process and parse the data based on format detection
+1. Read the input file from "${inputPath}"
+2. Parse the data based on the format
 3. Convert to JSONL format (one JSON object per line)
-4. Write the result to the specified output file path
+4. Write the result to "${outputPath}"
 
 YOUR RESPONSE MUST BE *ONLY* THE JAVASCRIPT CODE WITH NO EXPLANATIONS OR DESCRIPTIONS OUTSIDE THE CODE.
 NO markdown formatting or code blocks.
@@ -35,30 +35,21 @@ NO markdown formatting or code blocks.
 ```
 JAVASCRIPT CODE GENERATION TASK:
 Write a Node.js script to:
-1. Read the input file from: "{inputPath}"
-2. Convert the content to JSONL format
-3. Write the resulting JSONL to: "{outputPath}"
+1. Read the file: "${inputPath}"
+2. Parse each line of the ${format.toUpperCase()} format data
+3. Convert each line to a JSON object
+4. Write the resulting JSONL to: "${outputPath}"
 
 Requirements:
-- Use Node.js built-in modules (fs, etc.)
-- Include appropriate error handling
+- Use Node.js fs module
+- Handle the entire file processing
+- Include error handling
 - BE COMPLETELY SELF-CONTAINED AND EXECUTABLE
 
-INPUT SAMPLE:
+INPUT SAMPLES:
 ```
-{inputSample}
+${sample}
 ```
-
-EXPECTED OUTPUT FORMAT (JSONL):
-- One JSON object per line
-- Each object should contain all relevant data from a single record
-- Each line must be a valid JSON object
-- Timestamps should be in milliseconds (if present)
-- Numbers should be parsed as numbers (not strings)
-
-HINTS:
-- The input appears to be {format} format
-- [Format-specific hints]
 ```
 
 ## Location Extraction Prompt
@@ -68,12 +59,12 @@ This prompt is used to extract location data from the JSONL format.
 ### System Message:
 
 ```
-You are a JavaScript developer tasked with writing NODE.JS CODE to extract location data from JSONL format.
+You are a JavaScript developer tasked with writing NODE.JS CODE to extract location data.
 Write a complete, executable Node.js script that will:
-1. Read the ENTIRE input JSONL file
-2. Extract location information from each JSON object
-3. Convert to JSONL format with location data
-4. Write the result to the specified output file path
+1. Read the ENTIRE input JSONL file from "${inputPath}"
+2. Extract ONLY location-related information from each JSON object
+3. Convert to JSONL format (one JSON object per line)
+4. Write the result to "${outputPath}"
 
 YOUR RESPONSE MUST BE *ONLY* THE JAVASCRIPT CODE WITH NO EXPLANATIONS OR DESCRIPTIONS OUTSIDE THE CODE.
 NO markdown formatting or code blocks.
@@ -84,33 +75,31 @@ NO markdown formatting or code blocks.
 ```
 JAVASCRIPT CODE GENERATION TASK:
 Write a Node.js script to:
-1. Read the JSONL file from: "{inputPath}"
+1. Read the ENTIRE file: "${inputPath}"
 2. Extract location data from each JSON object
-3. Write the resulting JSONL to: "{outputPath}"
+3. Transform each line to a new JSON object with location data
+4. Write the resulting JSONL to: "${outputPath}"
 
 Requirements:
-- Use Node.js built-in modules (fs, etc.)
-- Include appropriate error handling
+- Use Node.js fs module
+- Handle the entire file processing (potentially thousands of records)
+- Include error handling
 - BE COMPLETELY SELF-CONTAINED AND EXECUTABLE
+
+CRITICAL INSTRUCTION: I am showing you only SAMPLES from the input file below. Your script must process the ENTIRE FILE, not just these samples.
 
 INPUT SAMPLE:
 ```
-{inputSample}
+${sample}
 ```
 
-EXPECTED OUTPUT FORMAT:
-- One JSON object per line in JSONL format
-- Each object MUST contain:
-  - timestamp_ms: Unix timestamp in milliseconds
-  - latitude: Decimal degrees (range: -90 to 90)
-  - longitude: Decimal degrees (range: -180 to 180)
-  - altitude: In meters (optional)
-  - [Additional fields as needed]
-
-HINTS:
-- Look for fields containing lat/lon, latitude/longitude, or coordinate information
-- Convert any timestamps to Unix milliseconds format (milliseconds since 1970-01-01)
-- For IMU data, extract acceleration, gyroscope, and quaternion data if available
+REQUIRED OUTPUT FIELDS PER LINE:
+- type: string (data source type, use "gnss" if source type cannot be determined)
+- timestamp_ms: number (Unix timestamp in milliseconds)
+- latitude: number (decimal degrees, between -90 and 90)
+- longitude: number (decimal degrees, between -180 and 180)
+- altitude: number (meters, if available, otherwise null)
+- hdop: number (horizontal dilution of precision, if available, otherwise null)
 ```
 
 ## Schema Conversion - Submodule 1 Prompt
@@ -134,12 +123,12 @@ Convert these input JSON objects to match the target schema:
 
 TARGET SCHEMA:
 ```json
-{schemaToUse}
+${schemaToUse}
 ```
 
 INPUT JSON (one object per line):
 ```
-{inputSample}
+${inputSample}
 ```
 
 FIELD MAPPING:
@@ -162,10 +151,10 @@ This prompt is used by the second submodule of the third LLM to generate a trans
 ```
 You are a JavaScript developer tasked with writing a NODE.JS TRANSFORMATION SCRIPT to convert data according to a specific schema.
 Write a complete, executable Node.js script that will:
-1. Read the ENTIRE input JSONL file from "{inputPath}"
+1. Read the ENTIRE input JSONL file from "${inputPath}"
 2. Transform each JSON object to match the required schema structure
 3. Convert to JSONL format (one JSON object per line)
-4. Write the result to "{outputPath}"
+4. Write the result to "${outputPath}"
 
 YOUR RESPONSE MUST BE *ONLY* THE JAVASCRIPT CODE WITH NO EXPLANATIONS OR DESCRIPTIONS OUTSIDE THE CODE.
 NO markdown formatting or code blocks.
@@ -179,9 +168,9 @@ Analyze both to understand the transformation pattern, then create a script to a
 ```
 JAVASCRIPT CODE GENERATION TASK:
 Write a Node.js transformation script to:
-1. Read the ENTIRE file: "{inputPath}"
+1. Read the ENTIRE file: "${inputPath}"
 2. Transform each JSON object to match the target schema
-3. Write the resulting JSONL to: "{outputPath}"
+3. Write the resulting JSONL to: "${outputPath}"
 
 Requirements:
 - Use Node.js fs module
@@ -191,19 +180,19 @@ Requirements:
 
 TARGET SCHEMA:
 ```json
-{schemaToUse}
+${schemaToUse}
 ```
 
 CRITICAL INSTRUCTION: I am showing you sample data below. Your script must process the ENTIRE FILE, not just these samples.
 
 INPUT SAMPLE (raw data):
 ```
-{inputSample}
+${inputSample}
 ```
 
 CONVERTED SAMPLE (how the data should look after transformation):
 ```
-{convertedSample}
+${convertedSample}
 ```
 
 FIELD MAPPING:
