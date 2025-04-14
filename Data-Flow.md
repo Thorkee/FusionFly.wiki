@@ -10,6 +10,8 @@
 
 ## Processing Pipeline
 
+![FusionFly Processing Pipeline](/wiki/public/assets/FYP_LLM_Pipeline_000.png)
+
 1. Worker picks up the job from the queue
 2. File format is detected based on extension and content analysis
 3. **AI-assisted conversion** is attempted first using Azure OpenAI
@@ -20,20 +22,8 @@
 8. Job status is updated with result URLs
 
 ## Conversion Process Flow
-```
-┌──────────────┐     ┌────────────────┐     ┌───────────────────┐
-│              │     │                │     │                   │
-│ Input File   │────►│ Sample Extract │────►│ Format Detection  │
-│              │     │                │     │                   │
-└──────────────┘     └────────────────┘     └───────────────────┘
-                           │
-                           ▼
-┌──────────────┐     ┌─────────────────┐     ┌───────────────────┐
-│              │     │                 │     │                   │
-│ JSONL File   │◄────│ Apply           │◄────│ AI Prompt Creation│
-│              │     │ Conversion      │     │ and API Call      │
-└──────────────┘     └─────────────────┘     └───────────────────┘
-```
+
+![Module 3 Flow Diagram](/wiki/public/assets/Module3_Flpw.png)
 
 ## Format-Specific Processing
 

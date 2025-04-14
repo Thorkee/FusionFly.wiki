@@ -3,6 +3,9 @@
 FusionFly uses a modern microservices-based architecture, integrating cloud services with a responsive frontend.
 
 ## Architecture Diagram
+
+![FusionFly Architecture](/wiki/public/assets/Fusionsly%20Arch.png)
+
 ```
 ┌───────────────┐     ┌───────────────────────────────────────────┐     ┌─────────────────┐
 │               │     │                                           │     │                 │
